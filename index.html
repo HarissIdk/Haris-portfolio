@@ -1521,10 +1521,7 @@
           <p class="section-sublabel">Featured Edits</p>
         </div>
 
-        <div id="projects-columns" class="projects-columns">
-          <div id="projects-col-1" class="projects-column"></div>
-          <div id="projects-col-2" class="projects-column"></div>
-        </div>
+        <div id="projects-columns" class="projects-columns"></div>
       </div>
     </section>
 
@@ -1547,7 +1544,7 @@
               <p class="stat-label">Combined Client Subscribers</p>
             </div>
             <div class="stat-item">
-              <p class="stat-value tabular-nums">10<span class="stat-suffix">+</span></p>
+              <p class="stat-value tabular-nums">12<span class="stat-suffix">+</span></p>
               <p class="stat-label">Happy Clients</p>
             </div>
             <div class="stat-item">
@@ -1655,6 +1652,8 @@
         uwucutesingle: "https://yt3.ggpht.com/STIhlWeO2zRrlQM-COSxDwZd_XY2u_luxKFJ-dFZYuqzElrJftrLRTVx_-6Mz0dAUrkCbKAo=s176-c-k-c0x00ffffff-no-rj",
         formula: "https://yt3.googleusercontent.com/1wuYYriHiMqy4lJ05rOg2S886VQn5XK3JCEKhRm8RABLiPNotbRupATzBMsYH-HZt8hfZPhz=s176-c-k-c0x00ffffff-no-rj",
         sudon: "https://yt3.ggpht.com/4gH7BWBzWlIUnziPvLLPVZ0r73hWlHlHre5ljlt7onGf_xhKz0Gm8Q29e4XfcunsKQ7J_FjL=s176-c-k-c0x00ffffff-no-rj",
+        daftyrbx: "https://yt3.googleusercontent.com/wfF_zhTWCRN6cowq-OFsYWk1WhZhWfBCHXGeYVVknhCKBXYhvLcXEvgNNQh9HUx-IidrSM6bAZ4=s176-c-k-c0x00ffffff-no-rj",
+        karrblox: "https://yt3.googleusercontent.com/uv2h_6XqQriPxoP9nyiOUm4irPlM0qnOhAAzsnK7tGBuZvTyiU1djlUXLtiufXzLIimG7YS97w=s176-c-k-c0x00ffffff-no-rj",
         sorablox: "https://yt3.ggpht.com/UFR_ESrxyBxyBT4AA81Er4q8JDSEvoRx4EyB8-hdT4WB-L7JYS8pYPeRywtUVL9yw7QqUn2Cmw=s176-c-k-c0x00ffffff-no-rj",
         formroblox: "https://yt3.ggpht.com/h5KchCAIsVemoSaqiX0oX7wczqhFjxjCEKd5myRwwMyVmXA_u4AXl3-TuSOIVANO1xwBa6SDAA=s176-c-k-c0x00ffffff-no-rj",
         fardezz: "https://yt3.googleusercontent.com/ekOQrdV0Ebf3GUmGDW1b_Nc_CPsC6rzTYkCZSRGkfQOokX6lAl8I3faNwbztUmSRvFueaptCStk=s176-c-k-c0x00ffffff-no-rj",
@@ -1674,7 +1673,9 @@
         { id: "uwucutesingle", name: "UwUCuteSingle", subscribers: "15M+ Subscribers", avatar: AVATARS.uwucutesingle, projectId: "proj-uwucutesingle" },
         { id: "formula", name: "Formula", subscribers: "4.49M Subscribers", avatar: AVATARS.formula, projectId: "proj-formula-1" },
         { id: "sudon", name: "Sudon", subscribers: "1.5M+ Subscribers", avatar: AVATARS.sudon, projectId: "proj-sudon" },
-        { id: "sorablox", name: "SoraBlox", subscribers: "200K+ Subscribers", avatar: AVATARS.sorablox, projectId: "proj-sorablox" },
+        { id: "daftyrbx", name: "DaftyRBX", subscribers: "245K Subscribers", avatar: AVATARS.daftyrbx, channelUrl: "https://www.youtube.com/@DaftyRBX" },
+        { id: "sorablox", name: "SoraBlox", subscribers: "200K+ Subscribers", avatar: AVATARS.sorablox },
+        { id: "karrblox", name: "Karrblox", subscribers: "138K Subscribers", avatar: AVATARS.karrblox, channelUrl: "https://www.youtube.com/@karrblox" },
         { id: "formroblox", name: "FormRoblox", subscribers: "100K+ Subscribers", avatar: AVATARS.formroblox },
         { id: "fardezz", name: "Fardez", subscribers: "75.4K Subscribers", avatar: AVATARS.fardezz },
         { id: "formplays", name: "Form Plays", subscribers: "41.7K Subscribers", avatar: AVATARS.akaform, channelUrl: "https://www.youtube.com/@akaForm", projectId: "proj-formplays" },
@@ -1682,9 +1683,9 @@
         { id: "bleepy", name: "Bleepy", subscribers: "1.75K Subscribers", avatar: AVATARS.bleepy }
       ];
 
-      // Column 1 (top to bottom): 0..3 | Column 2 (top to bottom): 4..7
+      // 8 videos in exact 2-column, 4-row reading order (all starting at 00:00)
       const PROJECTS = [
-        // Column 1
+        // Video 1 (Row 1, Col 1)
         {
           id: "proj-sudon",
           creator: "Sudon",
@@ -1693,6 +1694,16 @@
           creatorAvatar: AVATARS.sudon,
           subscribers: "1.5M+ Subs"
         },
+        // Video 2 (Row 1, Col 2)
+        {
+          id: "proj-karrblox",
+          creator: "Karrblox",
+          title: "Trolling a TOXIC Streamer as Props in MM2!",
+          youtubeId: "uk4b3yCVhUY",
+          creatorAvatar: AVATARS.karrblox,
+          subscribers: "138K Subs"
+        },
+        // Video 3 (Row 2, Col 1)
         {
           id: "proj-uwucutesingle",
           creator: "UwUCuteSingle",
@@ -1701,33 +1712,16 @@
           creatorAvatar: AVATARS.uwucutesingle,
           subscribers: "15M+ Subs"
         },
+        // Video 4 (Row 2, Col 2)
         {
           id: "proj-formplays-2",
           creator: "Form Plays",
           title: "I Opened 100 REAL LIFE LUCKY BLOCKS in Escape Tsunami...",
           youtubeId: "PUc3lUafpvY",
-          startSeconds: 15,
           creatorAvatar: AVATARS.formplays,
           subscribers: "41.7K Subs"
         },
-        {
-          id: "proj-formula-2",
-          creator: "Formula",
-          title: "I Survived 6 STARS MAX WANTED Level in GTA 6…",
-          youtubeId: "zzl7EwOil28",
-          startSeconds: 90,
-          creatorAvatar: AVATARS.formula,
-          subscribers: "4.49M Subs"
-        },
-        // Column 2
-        {
-          id: "proj-sudon-egg",
-          creator: "Sudon",
-          title: "Steal an Egg, But I Can Only Use CUSTOM Luck!",
-          youtubeId: "o7cy-InkEus",
-          creatorAvatar: AVATARS.sudon,
-          subscribers: "1.5M+ Subs"
-        },
+        // Video 5 (Row 3, Col 1)
         {
           id: "proj-formula-1",
           creator: "Formula",
@@ -1736,14 +1730,25 @@
           creatorAvatar: AVATARS.formula,
           subscribers: "4.49M Subs"
         },
+        // Video 6 (Row 3, Col 2)
         {
-          id: "proj-sorablox",
-          creator: "SoraBlox",
-          title: "I Fused Me & Caylus Into ONE Brainrot..",
-          youtubeId: "zlBeES153x4",
-          creatorAvatar: AVATARS.sorablox,
-          subscribers: "200K+ Subs"
+          id: "proj-daftyrbx",
+          creator: "DaftyRBX",
+          title: "Playing Roblox MM2 With a PRO... (Murder Mystery 2)",
+          youtubeId: "Y9myUOQnWHM",
+          creatorAvatar: AVATARS.daftyrbx,
+          subscribers: "245K Subs"
         },
+        // Video 7 (Row 4, Col 1)
+        {
+          id: "proj-formula-2",
+          creator: "Formula",
+          title: "I Survived 6 STARS MAX WANTED Level in GTA 6…",
+          youtubeId: "zzl7EwOil28",
+          creatorAvatar: AVATARS.formula,
+          subscribers: "4.49M Subs"
+        },
+        // Video 8 (Row 4, Col 2)
         {
           id: "proj-formplays",
           creator: "Form Plays",
@@ -1769,6 +1774,22 @@
           avatar: AVATARS.formula,
           channelUrl: "https://www.youtube.com/@Formula",
           quote: "\"Broo this vid is SO good!\""
+        },
+        {
+          id: "review-daftyrbx",
+          clientName: "DaftyRBX",
+          subscribers: "245K Subscribers",
+          avatar: AVATARS.daftyrbx,
+          channelUrl: "https://www.youtube.com/@DaftyRBX",
+          quote: "\"ITS AMAZING OMG dude your work is crazy good\""
+        },
+        {
+          id: "review-karrblox",
+          clientName: "Karrblox",
+          subscribers: "138K Subscribers",
+          avatar: AVATARS.karrblox,
+          channelUrl: "https://www.youtube.com/@karrblox",
+          quote: "\"I like it a lot actually!!\""
         }
       ];
 
@@ -1875,7 +1896,6 @@
       const lightboxClose = document.getElementById("lightbox-close");
 
       function openLightbox(project) {
-        const startParam = project.startSeconds ? "&start=" + project.startSeconds : "";
         lightboxAvatar.src = project.creatorAvatar;
         lightboxAvatar.alt = project.creator + " avatar";
         lightboxCreator.textContent = project.creator;
@@ -1890,7 +1910,7 @@
         lightboxTitle.textContent = project.title;
         lightbox.setAttribute("aria-label", project.creator + " — " + project.title);
         lightboxIframe.title = project.creator + " — " + project.title;
-        lightboxIframe.src = "https://www.youtube.com/embed/" + project.youtubeId + "?autoplay=1&rel=0&modestbranding=1" + startParam;
+        lightboxIframe.src = "https://www.youtube.com/embed/" + project.youtubeId + "?autoplay=1&rel=0&modestbranding=1";
 
         lightbox.classList.add("is-open");
         lightbox.setAttribute("aria-hidden", "false");
@@ -1917,8 +1937,7 @@
       });
 
       /* ---------- Render Selected Projects (2 Columns x 4 Videos Vertically) ---------- */
-      const col1El = document.getElementById("projects-col-1");
-      const col2El = document.getElementById("projects-col-2");
+      const projectsGridEl = document.getElementById("projects-columns");
 
       function buildProjectCard(project, delayMs) {
         const article = document.createElement("article");
@@ -2001,11 +2020,8 @@
         return article;
       }
 
-      PROJECTS.slice(0, 4).forEach(function (project, rowIndex) {
-        col1El.appendChild(buildProjectCard(project, (rowIndex * 2 % 4) * 60));
-      });
-      PROJECTS.slice(4, 8).forEach(function (project, rowIndex) {
-        col2El.appendChild(buildProjectCard(project, ((rowIndex * 2 + 1) % 4) * 60));
+      PROJECTS.forEach(function (project, index) {
+        projectsGridEl.appendChild(buildProjectCard(project, (index % 4) * 60));
       });
 
       /* ---------- Render Testimonials ---------- */
