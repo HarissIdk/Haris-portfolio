@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://www.youtube.com" crossorigin />
   <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <link rel="preconnect" href="https://s.ytimg.com" crossorigin />
-  <link rel="preload" as="image" href="https://i.ytimg.com/vi/sB2bTQ2g0Yw/maxresdefault.jpg" fetchpriority="high" />
+  <link rel="dns-prefetch" href="https://googlevideo.com" />
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -360,22 +360,11 @@
       );
     }
 
-    .bg-video-poster {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      transform: scale(1.22);
-      pointer-events: none;
-    }
-
     .bg-video-layer {
       position: absolute;
       inset: 0;
       opacity: 0;
-      transition: opacity 400ms ease;
+      transition: opacity 450ms ease;
     }
 
     .bg-video-layer.is-playing {
@@ -1478,21 +1467,11 @@
     <!-- ================= UPPER VIDEO STAGE (HERO + WORKED WITH) ================= -->
     <div class="upper-stage">
       <div aria-hidden="true" class="bg-video-stage bg-video-mask">
-        <img
-          src="https://i.ytimg.com/vi/sB2bTQ2g0Yw/maxresdefault.jpg"
-          alt=""
-          aria-hidden="true"
-          fetchpriority="high"
-          decoding="async"
-          referrerpolicy="no-referrer"
-          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/sB2bTQ2g0Yw/hqdefault.jpg';}"
-          class="bg-video-poster"
-        />
         <div id="bg-video-layer" class="bg-video-layer">
           <iframe
             id="bg-video-iframe"
             class="bg-video-iframe"
-            src="https://www.youtube.com/embed/sB2bTQ2g0Yw?autoplay=1&mute=1&loop=1&playlist=sB2bTQ2g0Yw&controls=0&showinfo=0&rel=0&modestbranding=1&iv_load_policy=3&fs=0&disablekb=1&playsinline=1&enablejsapi=1&vq=hd1080"
+            src="https://www.youtube.com/embed/sB2bTQ2g0Yw?autoplay=1&mute=1&loop=1&playlist=sB2bTQ2g0Yw&start=0&controls=0&showinfo=0&rel=0&modestbranding=1&iv_load_policy=3&fs=0&disablekb=1&playsinline=1&enablejsapi=1"
             title="Background showcase video"
             allow="autoplay; encrypted-media; picture-in-picture"
             loading="eager"
@@ -2126,10 +2105,17 @@
         revealEls.forEach(function (el) { el.classList.add("is-visible"); });
       }
 
-      /* ---------- Full-Cover Looping YouTube Background Video (Instant Poster + Eager Iframe) ---------- */
+      /* ---------- Full-Cover Looping YouTube Background Video (Smooth 00:00 Start, No Random Frame Flash) ---------- */
       const bgVideoLayer = document.getElementById("bg-video-layer");
       const bgVideoIframe = document.getElementById("bg-video-iframe");
       let ytPlayer = null;
+      let hasRevealed = false;
+      let isCurrentlyPlaying = false;
+      let receivedYouTubeEvent = false;
+      let didEnsureZeroStart = false;
+      let revealSettleTimer = null;
+      let handshakeInterval = null;
+      let fallbackRevealTimer = null;
 
       function sendIframeCommand(func, args) {
         if (!bgVideoIframe || !bgVideoIframe.contentWindow) return;
@@ -2143,12 +2129,71 @@
         }
       }
 
-      // Listen for YouTube state messages immediately, even before iframe_api finishes loading
+      function clearRevealSettleTimer() {
+        if (revealSettleTimer) {
+          window.clearTimeout(revealSettleTimer);
+          revealSettleTimer = null;
+        }
+      }
+
+      function revealVideo() {
+        if (hasRevealed || !bgVideoLayer) return;
+        hasRevealed = true;
+        clearRevealSettleTimer();
+        if (fallbackRevealTimer) {
+          window.clearTimeout(fallbackRevealTimer);
+          fallbackRevealTimer = null;
+        }
+        bgVideoLayer.classList.add("is-playing");
+      }
+
+      function scheduleRevealWhenMoving(currentTime) {
+        if (hasRevealed) return;
+        // Guarantee playback starts from 00:00 if YouTube resumed mid-video
+        if (!didEnsureZeroStart && typeof currentTime === "number" && currentTime > 1.5) {
+          didEnsureZeroStart = true;
+          clearRevealSettleTimer();
+          if (ytPlayer && ytPlayer.seekTo) {
+            ytPlayer.seekTo(0, true);
+          } else {
+            sendIframeCommand("seekTo", [0, true]);
+          }
+          return;
+        }
+        // Reveal once frames are actively advancing past 00:00
+        if (typeof currentTime === "number" && currentTime > 0.08) {
+          didEnsureZeroStart = true;
+          revealVideo();
+          return;
+        }
+        // Brief settle fallback while PLAYING so YouTube's internal thumbnail overlay clears first
+        if (!revealSettleTimer) {
+          revealSettleTimer = window.setTimeout(function () {
+            revealSettleTimer = null;
+            if (isCurrentlyPlaying) {
+              didEnsureZeroStart = true;
+              revealVideo();
+            }
+          }, 220);
+        }
+      }
+
+      function stopHandshakeLoop() {
+        if (handshakeInterval) {
+          window.clearInterval(handshakeInterval);
+          handshakeInterval = null;
+        }
+      }
+
+      // Listen for YouTube state & playback progress immediately
       window.addEventListener("message", function (event) {
         if (!event.data || typeof event.data !== "string") return;
         if (event.origin && event.origin.indexOf("youtube.com") === -1) return;
         try {
           const data = JSON.parse(event.data);
+          receivedYouTubeEvent = true;
+          stopHandshakeLoop();
+
           const state =
             data.event === "onStateChange"
               ? data.info
@@ -2156,18 +2201,34 @@
               ? data.info.playerState
               : null;
 
+          const currentTime =
+            data.event === "infoDelivery" && data.info && typeof data.info.currentTime === "number"
+              ? data.info.currentTime
+              : undefined;
+
           if (state === 1) {
-            bgVideoLayer.classList.add("is-playing");
+            isCurrentlyPlaying = true;
+            scheduleRevealWhenMoving(currentTime);
           } else if (state === 0) {
             sendIframeCommand("seekTo", [0, true]);
             sendIframeCommand("playVideo", []);
+          } else if (state === 2) {
+            isCurrentlyPlaying = false;
+            if (!hasRevealed) clearRevealSettleTimer();
+            sendIframeCommand("mute", []);
+            sendIframeCommand("playVideo", []);
+          } else if (state === 3) {
+            isCurrentlyPlaying = false;
+            if (!hasRevealed) clearRevealSettleTimer();
+          } else if (isCurrentlyPlaying && typeof currentTime === "number" && !hasRevealed) {
+            scheduleRevealWhenMoving(currentTime);
           }
         } catch (err) {
           // Ignore non-JSON messages
         }
       });
 
-      function initIframeHandshake() {
+      function sendListeningHandshake() {
         if (!bgVideoIframe || !bgVideoIframe.contentWindow) return;
         try {
           bgVideoIframe.contentWindow.postMessage(
@@ -2177,13 +2238,37 @@
         } catch (err) {
           // Ignore
         }
-        sendIframeCommand("mute", []);
-        sendIframeCommand("playVideo", []);
+        if (!isCurrentlyPlaying) {
+          sendIframeCommand("mute", []);
+          sendIframeCommand("playVideo", []);
+        }
+      }
+
+      function startHandshakeLoop() {
+        stopHandshakeLoop();
+        let attempts = 0;
+        sendListeningHandshake();
+        handshakeInterval = window.setInterval(function () {
+          attempts += 1;
+          if (receivedYouTubeEvent || attempts >= 15) {
+            stopHandshakeLoop();
+            return;
+          }
+          sendListeningHandshake();
+        }, 150);
+
+        if (!fallbackRevealTimer) {
+          fallbackRevealTimer = window.setTimeout(function () {
+            if (!receivedYouTubeEvent && !hasRevealed) {
+              revealVideo();
+            }
+          }, 2500);
+        }
       }
 
       if (bgVideoIframe) {
-        bgVideoIframe.addEventListener("load", initIframeHandshake);
-        initIframeHandshake();
+        bgVideoIframe.addEventListener("load", startHandshakeLoop);
+        startHandshakeLoop();
       }
 
       function attachBackgroundPlayer() {
@@ -2191,24 +2276,36 @@
         ytPlayer = new window.YT.Player(bgVideoIframe, {
           events: {
             onReady: function (event) {
+              receivedYouTubeEvent = true;
+              stopHandshakeLoop();
               event.target.mute();
-              event.target.playVideo();
-              if (event.target.getPlayerState && event.target.getPlayerState() === window.YT.PlayerState.PLAYING) {
-                bgVideoLayer.classList.add("is-playing");
+              const currentState = event.target.getPlayerState ? event.target.getPlayerState() : -1;
+              if (currentState === window.YT.PlayerState.PLAYING) {
+                isCurrentlyPlaying = true;
+                scheduleRevealWhenMoving(event.target.getCurrentTime ? event.target.getCurrentTime() : undefined);
+              } else {
+                event.target.playVideo();
               }
             },
             onStateChange: function (event) {
               if (!window.YT) return;
+              receivedYouTubeEvent = true;
+              stopHandshakeLoop();
               const state = window.YT.PlayerState;
               if (event.data === state.PLAYING) {
-                bgVideoLayer.classList.add("is-playing");
+                isCurrentlyPlaying = true;
+                scheduleRevealWhenMoving(event.target.getCurrentTime ? event.target.getCurrentTime() : undefined);
               } else if (event.data === state.ENDED) {
                 event.target.seekTo(0, true);
                 event.target.playVideo();
               } else if (event.data === state.PAUSED) {
-                bgVideoLayer.classList.remove("is-playing");
+                isCurrentlyPlaying = false;
+                if (!hasRevealed) clearRevealSettleTimer();
                 event.target.mute();
                 event.target.playVideo();
+              } else if (event.data === state.BUFFERING) {
+                isCurrentlyPlaying = false;
+                if (!hasRevealed) clearRevealSettleTimer();
               }
             }
           }
